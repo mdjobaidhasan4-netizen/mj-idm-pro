@@ -17786,50 +17786,51 @@ impl App {
             let tint = egui::Color32::from_white_alpha((alpha * 255.0) as u8);
 
             let jobaid_tex: egui::TextureHandle = ui.ctx().data_mut(|d| {
-                d.get_temp::<egui::TextureHandle>(egui::Id::new("mj_jobaid_photo_tex"))
-                    .cloned()
-                    .unwrap_or_else(|| {
-                        let bytes = include_bytes!("../assets/jobaid.png");
-                        let img = image::load_from_memory(bytes)
-                            .expect("Failed to decode jobaid.png")
-                            .to_rgba8();
-                        let size = [img.width() as usize, img.height() as usize];
-                        let color_image = egui::ColorImage::from_rgba_unmultiplied(size, img.as_raw());
-                        let tex = ui.ctx().load_texture(
-                            "mj_jobaid_photo_tex",
-                            color_image,
-                            egui::TextureOptions::LINEAR,
-                        );
-                        d.insert_temp(egui::Id::new("mj_jobaid_photo_tex"), tex.clone());
-                        tex
-                    })
+                if let Some(tex) = d.get_temp::<egui::TextureHandle>(egui::Id::new("mj_jobaid_photo_tex")) {
+                    tex
+                } else {
+                    let bytes = include_bytes!("../assets/jobaid.png");
+                    let img = image::load_from_memory(bytes)
+                        .expect("Failed to decode jobaid.png")
+                        .to_rgba8();
+                    let size = [img.width() as usize, img.height() as usize];
+                    let color_image = egui::ColorImage::from_rgba_unmultiplied(size, img.as_raw());
+                    let tex = ui.ctx().load_texture(
+                        "mj_jobaid_photo_tex",
+                        color_image,
+                        egui::TextureOptions::LINEAR,
+                    );
+                    d.insert_temp(egui::Id::new("mj_jobaid_photo_tex"), tex.clone());
+                    tex
+                }
             });
 
             let logo_tex: egui::TextureHandle = ui.ctx().data_mut(|d| {
-                d.get_temp::<egui::TextureHandle>(egui::Id::new("mj_app_logo_tex"))
-                    .cloned()
-                    .unwrap_or_else(|| {
-                        let bytes = include_bytes!("../assets/app_logo.png");
-                        let img = image::load_from_memory(bytes)
-                            .expect("Failed to decode app_logo.png")
-                            .to_rgba8();
-                        let size = [img.width() as usize, img.height() as usize];
-                        let color_image = egui::ColorImage::from_rgba_unmultiplied(size, img.as_raw());
-                        let tex = ui.ctx().load_texture(
-                            "mj_app_logo_tex",
-                            color_image,
-                            egui::TextureOptions::LINEAR,
-                        );
-                        d.insert_temp(egui::Id::new("mj_app_logo_tex"), tex.clone());
-                        tex
-                    })
+                if let Some(tex) = d.get_temp::<egui::TextureHandle>(egui::Id::new("mj_app_logo_tex")) {
+                    tex
+                } else {
+                    let bytes = include_bytes!("../assets/app_logo.png");
+                    let img = image::load_from_memory(bytes)
+                        .expect("Failed to decode app_logo.png")
+                        .to_rgba8();
+                    let size = [img.width() as usize, img.height() as usize];
+                    let color_image = egui::ColorImage::from_rgba_unmultiplied(size, img.as_raw());
+                    let tex = ui.ctx().load_texture(
+                        "mj_app_logo_tex",
+                        color_image,
+                        egui::TextureOptions::LINEAR,
+                    );
+                    d.insert_temp(egui::Id::new("mj_app_logo_tex"), tex.clone());
+                    tex
+                }
             });
 
             let rect = ui.max_rect();
             ui.painter()
                 .rect_filled(rect, 0.0, egui::Color32::from_rgb(8, 12, 24));
 
-            ui.allocate_ui_at_rect(rect, |ui| {
+            ui.allocate_rect(rect, egui::Sense::hover());
+            ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
                 ui.vertical_centered(|ui| {
                     ui.add_space(rect.height() * 0.22);
 
