@@ -17763,7 +17763,7 @@ impl App {
    // --- Developer Jobaid Intro Splash (First 2.5s) ---
         let splash_id = egui::Id::new("mj_jobaid_splash_start");
         let splash_start: std::time::Instant = ui.ctx().data_mut(|d| {
-            if let Some(&t) = d.get_temp::<std::time::Instant>(splash_id) {
+            if let Some(t) = d.get_temp::<std::time::Instant>(splash_id) {
                 t
             } else {
                 let now = std::time::Instant::now();
@@ -17888,7 +17888,7 @@ impl App {
             });
             ui.ctx().request_repaint();
             return;
-        }
+        };
 
     egui::CentralPanel::no_frame()
         egui::CentralPanel::no_frame()
