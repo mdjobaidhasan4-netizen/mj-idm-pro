@@ -146,8 +146,7 @@ pub fn window_builder() -> egui::ViewportBuilder {
 }
 
 /// The main window's title (dialogs find their owner by it).
-pub const MAIN_TITLE: &str = concat!("Mister Download Manager ", env!("CARGO_PKG_VERSION"));
-
+pub const MAIN_TITLE: &str = concat!("MJ IDM PRO ", env!("CARGO_PKG_VERSION"));
 /// The app icon (art/, made with ChatGPT; sizes by tools/icon/build_icon.py), for windows that
 /// show one as IDM's do: the 256 px size, which the system scales down for the title bar, the
 /// taskbar and Alt+Tab at any display scaling. On macOS none: the Dock keeps the app bundle's own

@@ -17760,70 +17760,134 @@ impl App {
         winui::name_window(ui, crate::MAIN_TITLE);
         winui::name_window(ui, crate::MAIN_TITLE);
 
-    // --- Developer Jobaid Intro Splash (First 2.5s) ---
-    let splash_id = egui::Id::new("mj_jobaid_splash_start");
-    let splash_start: std::time::Instant = ui.ctx().data_mut(|d| {
-        if let Some(&t) = d.get_temp::<std::time::Instant>(splash_id) {
-            t
-        } else {
-            let now = std::time::Instant::now();
-            d.insert_temp(splash_id, now);
-            now
-        }
-    });
-
-    let elapsed = splash_start.elapsed().as_secs_f32();
-    if elapsed < 2.5 {
-        let alpha = if elapsed < 0.5 {
-            elapsed / 0.5
-        } else if elapsed > 2.0 {
-            (2.5 - elapsed) / 0.5
-        } else {
-            1.0
-        }
-        .clamp(0.0, 1.0);
-
-        let rect = ui.max_rect();
-        ui.painter()
-            .rect_filled(rect, 0.0, egui::Color32::from_rgb(8, 12, 24));
-
-        ui.allocate_ui_at_rect(rect, |ui| {
-            ui.vertical_centered(|ui| {
-                ui.add_space(rect.height() * 0.32);
-                ui.label(
-                    egui::RichText::new("MJ IDM PRO")
-                        .size(40.0)
-                        .strong()
-                        .color(egui::Color32::from_rgba_unmultiplied(
-                            0,
-                            235,
-                            255,
-                            (alpha * 255.0) as u8,
-                        )),
-                );
-                ui.add_space(8.0);
-                ui.label(
-                    egui::RichText::new("Developer Jobaid")
-                        .size(21.0)
-                        .color(egui::Color32::from_rgba_unmultiplied(
-                            180,
-                            225,
-                            255,
-                            (alpha * 255.0) as u8,
-                        )),
-                );
-                ui.add_space(20.0);
-                ui.add(
-                    egui::ProgressBar::new((elapsed / 2.5).clamp(0.0, 1.0))
-                        .desired_width(240.0)
-                        .fill(egui::Color32::from_rgb(0, 200, 255)),
-                );
-            });
+   // --- Developer Jobaid Intro Splash (First 2.5s) ---
+        let splash_id = egui::Id::new("mj_jobaid_splash_start");
+        let splash_start: std::time::Instant = ui.ctx().data_mut(|d| {
+            if let Some(&t) = d.get_temp::<std::time::Instant>(splash_id) {
+                t
+            } else {
+                let now = std::time::Instant::now();
+                d.insert_temp(splash_id, now);
+                now
+            }
         });
 
-        ui.ctx().request_repaint();
-        return;
-    }
+        let elapsed = splash_start.elapsed().as_secs_f32();
+        if elapsed < 2.5 {
+            let alpha = if elapsed < 0.5 {
+                elapsed / 0.5
+            } else if elapsed > 2.0 {
+                (2.5 - elapsed) / 0.5
+            } else {
+                1.0
+            }
+            .clamp(0.0, 1.0);
+
+            let tint = egui::Color32::from_white_alpha((alpha * 255.0) as u8);
+
+            let jobaid_tex: egui::TextureHandle = ui.ctx().data_mut(|d| {
+                d.get_temp::<egui::TextureHandle>(egui::Id::new("mj_jobaid_photo_tex"))
+                    .cloned()
+                    .unwrap_or_else(|| {
+                        let bytes = include_bytes!("../assets/jobaid.png");
+                        let img = image::load_from_memory(bytes)
+                            .expect("Failed to decode jobaid.png")
+                            .to_rgba8();
+                        let size = [img.width() as usize, img.height() as usize];
+                        let color_image = egui::ColorImage::from_rgba_unmultiplied(size, img.as_raw());
+                        let tex = ui.ctx().load_texture(
+                            "mj_jobaid_photo_tex",
+                            color_image,
+                            egui::TextureOptions::LINEAR,
+                        );
+                        d.insert_temp(egui::Id::new("mj_jobaid_photo_tex"), tex.clone());
+                        tex
+                    })
+            });
+
+            let logo_tex: egui::TextureHandle = ui.ctx().data_mut(|d| {
+                d.get_temp::<egui::TextureHandle>(egui::Id::new("mj_app_logo_tex"))
+                    .cloned()
+                    .unwrap_or_else(|| {
+                        let bytes = include_bytes!("../assets/app_logo.png");
+                        let img = image::load_from_memory(bytes)
+                            .expect("Failed to decode app_logo.png")
+                            .to_rgba8();
+                        let size = [img.width() as usize, img.height() as usize];
+                        let color_image = egui::ColorImage::from_rgba_unmultiplied(size, img.as_raw());
+                        let tex = ui.ctx().load_texture(
+                            "mj_app_logo_tex",
+                            color_image,
+                            egui::TextureOptions::LINEAR,
+                        );
+                        d.insert_temp(egui::Id::new("mj_app_logo_tex"), tex.clone());
+                        tex
+                    })
+            });
+
+            let rect = ui.max_rect();
+            ui.painter()
+                .rect_filled(rect, 0.0, egui::Color32::from_rgb(8, 12, 24));
+
+            ui.allocate_ui_at_rect(rect, |ui| {
+                ui.vertical_centered(|ui| {
+                    ui.add_space(rect.height() * 0.22);
+
+                    let img_size = egui::vec2(110.0, 110.0);
+                    let total_w = img_size.x * 2.0 + 24.0;
+                    ui.horizontal(|ui| {
+                        let pad_x = ((ui.available_width() - total_w) * 0.5).max(0.0);
+                        ui.add_space(pad_x);
+
+                        ui.add(
+                            egui::Image::new((jobaid_tex.id(), img_size))
+                                .corner_radius(16.0)
+                                .tint(tint),
+                        );
+
+                        ui.add_space(24.0);
+
+                        ui.add(
+                            egui::Image::new((logo_tex.id(), img_size))
+                                .corner_radius(16.0)
+                                .tint(tint),
+                        );
+                    });
+
+                    ui.add_space(16.0);
+                    ui.label(
+                        egui::RichText::new("MJ IDM PRO")
+                            .size(40.0)
+                            .strong()
+                            .color(egui::Color32::from_rgba_unmultiplied(
+                                0,
+                                235,
+                                255,
+                                (alpha * 255.0) as u8,
+                            )),
+                    );
+                    ui.add_space(8.0);
+                    ui.label(
+                        egui::RichText::new("Developer Jobaid")
+                            .size(21.0)
+                            .color(egui::Color32::from_rgba_unmultiplied(
+                                180,
+                                225,
+                                255,
+                                (alpha * 255.0) as u8,
+                            )),
+                    );
+                    ui.add_space(20.0);
+                    ui.add(
+                        egui::ProgressBar::new((elapsed / 2.5).clamp(0.0, 1.0))
+                            .desired_width(240.0)
+                            .fill(egui::Color32::from_rgb(0, 200, 255)),
+                    );
+                });
+            });
+            ui.ctx().request_repaint();
+            return;
+        }
 
     egui::CentralPanel::no_frame()
         egui::CentralPanel::no_frame()
